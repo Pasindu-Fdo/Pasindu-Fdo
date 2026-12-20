@@ -6,6 +6,7 @@ import json
 import os
 import urllib.request
 import math
+import random
 import sys
 import textwrap
 from PIL import Image, ImageOps
@@ -27,26 +28,28 @@ GLYPHS = {
 LEVELS = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000021000000000000000000000000000000000011110021010020001200313142011100200022100000002232011000000000022210210000000000000000000013323233123231332213343233333224431122343124432231332302122324211131401001210322011322111324211320100042000000000000113210203232000000000000221241211100000'
 START = date(2025,12,21)
 TOTAL = 1274
+COMMITS = None
 METRICS = {'repos':16,'followers':8,'following':2,'starred':21}
 LANGUAGES = {'JavaScript':6,'Dart':3,'Python':2,'HTML':1,'Java':1,'C++':1}
 DATA_FILE = ROOT / 'source' / 'stats.json'
 
 
 def read_data():
-    global START, LEVELS, TOTAL, METRICS, LANGUAGES
+    global START, LEVELS, TOTAL, COMMITS, METRICS, LANGUAGES
     if DATA_FILE.exists():
         data=json.loads(DATA_FILE.read_text())
         START=date.fromisoformat(data['start']); LEVELS=data['levels']; TOTAL=data['total']
-        METRICS=data['metrics']; LANGUAGES=data['languages']
+        COMMITS=data.get('commits'); METRICS=data['metrics']; LANGUAGES=data['languages']
 
 
 def refresh_data():
-    global START, LEVELS, TOTAL, METRICS, LANGUAGES
+    global START, LEVELS, TOTAL, COMMITS, METRICS, LANGUAGES
     query='''query($cursor:String) {
       user(login:"Pasindu-Fdo") {
-        contributionsCollection { contributionCalendar {
-          totalContributions weeks { contributionDays { date contributionLevel } }
-        } }
+        contributionsCollection {
+          totalCommitContributions
+          contributionCalendar { totalContributions weeks { contributionDays { date contributionLevel } } }
+        }
         repositories(first:100, after:$cursor, privacy:PUBLIC, ownerAffiliations:OWNER) {
           totalCount pageInfo { hasNextPage endCursor } nodes { primaryLanguage { name } }
         }
@@ -79,13 +82,14 @@ def refresh_data():
     values={date.fromisoformat(day['date']):scale[day['contributionLevel']] for day in days}
     LEVELS=''.join(values.get(START+timedelta(days=i),'0') for i in range((end-START).days+1))
     TOTAL=calendar['totalContributions']
+    COMMITS=user['contributionsCollection']['totalCommitContributions']
     METRICS={'repos':repositories['totalCount'],'followers':user['followers']['totalCount'],'following':user['following']['totalCount'],'starred':user['starredRepositories']['totalCount']}
     top=languages.most_common()
     LANGUAGES=dict(top[:5] if len(top)>6 else top)
     if len(top)>6:
         LANGUAGES['Other']=sum(count for _,count in top[5:])
     DATA_FILE.parent.mkdir(exist_ok=True)
-    DATA_FILE.write_text(json.dumps({'start':START.isoformat(),'levels':LEVELS,'total':TOTAL,'metrics':METRICS,'languages':LANGUAGES},indent=2)+'\n')
+    DATA_FILE.write_text(json.dumps({'start':START.isoformat(),'levels':LEVELS,'total':TOTAL,'commits':COMMITS,'metrics':METRICS,'languages':LANGUAGES},indent=2)+'\n')
 
 PALETTES = {
     'dark':dict(bg='#09090b', panel='#101013', empty='#1a171b', border='#272229', text='#e9e8e9', muted='#99939d', red='#ff454a', shades=['#301316','#62191d','#a92528','#e33639','#ff6462']),
@@ -123,24 +127,109 @@ def save(name,h,content,w=W):
     (ASSETS / f'{name}-{theme}.svg').write_text(svg,encoding='utf-8')
 
 
+def color_mix(first, second, amount):
+    a = bytes.fromhex(first.lstrip('#'))
+    b = bytes.fromhex(second.lstrip('#'))
+    return '#' + ''.join(f'{round(x+(y-x)*amount):02x}' for x,y in zip(a,b))
+
+
+def tile_reveal(x, y, size, radius, final, delay, *, strength, grow=False):
+    """Illuminate a contribution square with a delayed, eased color pulse."""
+    duration = delay + 0.88
+    keys = f'0;{delay/duration:.5f};{(delay+0.26)/duration:.5f};{(delay+0.52)/duration:.5f};1'
+    spline = '0 0 1 1;0.20 0.70 0.30 1;0.25 0 0.25 1;0.30 0 0.20 1'
+    ember = color_mix(P['empty'], final, 0.50)
+    peak = color_mix(final, '#ff9a91' if theme=='dark' else '#9c1423', strength)
+    animation = (f'<animate attributeName="fill" values="{P["empty"]};{P["empty"]};{ember};{peak};{final}" '
+                 f'keyTimes="{keys}" calcMode="spline" keySplines="{spline}" dur="{duration:.3f}s" fill="freeze"/>')
+    if not grow:
+        return f'<rect x="{x:.2f}" y="{y:.2f}" width="{size}" height="{size}" rx="{radius}" fill="{final}">{animation}</rect>'
+    center_x=x+size/2
+    center_y=y+size/2
+    scale = (f'<animateTransform attributeName="transform" type="scale" values="0.28;0.28;0.78;1.08;1" '
+             f'keyTimes="{keys}" calcMode="spline" keySplines="{spline}" dur="{duration:.3f}s" fill="freeze"/>')
+    return (rect(round(x,2),round(y,2),size,size,P['empty'],radius)
+            + f'<g transform="translate({center_x:.2f} {center_y:.2f})"><g>{scale}'
+            + f'<rect x="{-size/2:.2f}" y="{-size/2:.2f}" width="{size}" height="{size}" rx="{radius}" fill="{final}">{animation}</rect></g></g>')
+
+
+def ambient_tile(x,y,size,radius,delay):
+    """A dim scan pulse that fades back to an inactive contribution square."""
+    duration=delay+0.55
+    keys=f'0;{delay/duration:.5f};{(delay+0.22)/duration:.5f};1'
+    accent=color_mix(P['empty'],P['shades'][2],0.34)
+    animation=(f'<animate attributeName="fill" values="{P["empty"]};{P["empty"]};{accent};{P["empty"]}" '
+               f'keyTimes="{keys}" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0.3 0 0.2 1" dur="{duration:.3f}s" fill="freeze"/>')
+    return f'<rect x="{x:.2f}" y="{y:.2f}" width="{size}" height="{size}" rx="{radius}" fill="{P["empty"]}">{animation}</rect>'
+
+
+def name_tile(x, y, size, row, col, final):
+    """Shuffle every calendar cell through red shades, then resolve the name."""
+    rng=random.Random(143+row*45+col)
+    # The random colors and first-stage timings are independent of the letter mask.
+    # Therefore the complete grid appears to scramble before the word is revealed.
+    colors=rng.sample(P['shades'], k=5)
+    ignition=0.07+rng.uniform(0,0.16)+col*0.003
+    shuffle_one=0.78+rng.uniform(0,0.10)
+    shuffle_two=1.12+rng.uniform(0,0.11)
+    resolve=1.62+col*0.049+rng.uniform(0,0.045)
+    shuffle_last=(shuffle_two+resolve)/2
+    duration=resolve+0.60
+    # All cells participate in the wave. Letter pixels flash and hold their red
+    # colors, while the other pixels gently return to the empty calendar shade.
+    if final==P['empty']:
+        peak=color_mix(P['empty'],colors[4],0.30)
+    else:
+        peak=color_mix(final,'#ffaca5' if theme=='dark' else '#9c1423',0.78)
+    values=[P['empty'],P['empty'],colors[0],colors[1],colors[2],colors[3],colors[4],peak,final]
+    times=[0,ignition,ignition+0.31,shuffle_one,shuffle_two,shuffle_last,resolve,resolve+0.24,duration]
+    keys=';'.join(f'{time/duration:.5f}' for time in times)
+    splines=';'.join(['0 0 1 1']+['0.42 0 0.25 1']*(len(times)-2))
+    animation=(f'<animate attributeName="fill" values="{";".join(values)}" keyTimes="{keys}" '
+               f'calcMode="spline" keySplines="{splines}" dur="{duration:.3f}s" fill="freeze"/>')
+    return f'<rect x="{x:.2f}" y="{y:.2f}" width="{size}" height="{size}" rx="2" fill="{final}">{animation}</rect>'
+
+
 def header(avatar):
-    n=40; step=5.1
-    gray = ImageOps.fit(avatar.convert('L'), (n,n), centering=(0.5,0.44))
-    gray = ImageOps.autocontrast(gray,cutoff=1)
-    result = txt(24,31,'> hello, world_',14,P['red'],700) + txt(876,31,'@Pasindu-Fdo',13,P['muted'],anchor='end')
-    for r in range(n):
-        for c in range(n):
-            v=(gray.getpixel((c,r)) / 255) ** 0.72
-            color=P['empty'] if v<0.12 else P['shades'][min(4,int(v*5))]
-            result+=rect(round(24+c*step,2),round(52+r*step,2),4.35,4.35,color,0.6,delay=0.06+(r+c)*0.019)
-    result+=line(247,53,247,254)
-    for index,char in enumerate('PASINDU'):
+    n=40; portrait_step=5.1; portrait_size=4.35
+    gray=ImageOps.fit(avatar.convert('L'),(n,n),centering=(0.5,0.44))
+    gray=ImageOps.autocontrast(gray,cutoff=1)
+    result=txt(24,31,'> hello, world_',14,P['red'],700)+txt(876,31,'@Pasindu-Fdo',13,P['muted'],anchor='end')
+    for row in range(n):
+        for col in range(n):
+            x=24+col*portrait_step; y=53+row*portrait_step
+            value=(gray.getpixel((col,row))/255)**0.72
+            # Spread an organic wave from the portrait's face into the surrounding pixels.
+            ripple=math.hypot((col-19)*0.91,(row-15)*1.08)
+            jitter=((row*17+col*29)%19)/19*0.17
+            delay=0.15+ripple*0.055+jitter
+            if value<0.12:
+                result+=ambient_tile(x,y,portrait_size,0.6,delay) if (row+col*3)%7==0 else rect(round(x,2),round(y,2),portrait_size,portrait_size,P['empty'],0.6)
+            else:
+                color=P['shades'][min(4,int(value*5))]
+                result+=tile_reveal(x,y,portrait_size,0.6,color,delay,strength=0.13+value*0.25,grow=value>0.56 and (row*7+col)%5==0)
+    result+=line(247,53,247,257)
+
+    # A single, uninterrupted contribution-calendar grid forms the full name.
+    # The 5x7 letter pixels are aligned to the same grid as every inactive square.
+    letters='PASINDU'; rows=9; columns=45; step=13; size=10.8
+    lit={}
+    for index,char in enumerate(letters):
         for row,pattern in enumerate(GLYPHS[char]):
-            for col,val in enumerate(pattern):
-                x=272+(index*6+col)*14; y=65+row*14
-                color=P['shades'][3+(row+col+index)%2] if val=='1' else P['empty']
-                result+=rect(x,y,12,12,color,1.6,delay=0.30+index*0.10+(row+col)*0.045 if val=='1' else None)
-    result+=group(txt(272,190,'PASINDU DESHAN',15,P['red'],700)+txt(272,214,'Full-stack developer // Laravel specialist',16,weight=600)+txt(272,237,'Open source · Clean architecture · Cloud & DevOps',13,P['muted'])+rect(273,250,7,7,P['red'],1)+txt(289,258,'Negombo, Sri Lanka  /  Irusri Group AB',12,P['muted']),1.2)
+            for col,bit in enumerate(pattern):
+                if bit=='1':
+                    lit[(row+1,index*6+col+2)]=index
+    for row in range(rows):
+        for col in range(columns):
+            x=272+col*step; y=48+row*step
+            if (row,col) in lit:
+                index=lit[(row,col)]
+                shade=4 if (row*5+col*3+index)%5 in (0,1) else 3
+                final=P['shades'][shade]
+            else:
+                final=P['empty']
+            result+=name_tile(x,y,size,row,col,final)
+    result+=group(txt(272,190,'PASINDU DESHAN',15,P['red'],700)+txt(272,214,'Full-stack developer // Laravel specialist',16,weight=600)+txt(272,237,'Open source · Clean architecture · Cloud & DevOps',13,P['muted'])+rect(273,250,7,7,P['red'],1)+txt(289,258,'Negombo, Sri Lanka  /  Irusri Group AB',12,P['muted']),3.85)
     save('hero',279,result)
 
 
@@ -188,19 +277,19 @@ def stack():
 def stats():
     end=START+timedelta(days=len(LEVELS)-1)
     c=heading('stats',f'// public profile · {end.isoformat()}')
-    entries=[(TOTAL,'contribs')]+[(v,k) for k,v in METRICS.items()]
-    maximum=max(1,max(v for v,_ in entries))
+    entries=[(TOTAL,'contribs'),(COMMITS,'commits')]+[(v,k) for k,v in METRICS.items()]
+    maximum=max(1,max(v for v,_ in entries if v is not None))
     for i,(value,label) in enumerate(entries):
-        x=30+i*104
-        height=round(140*math.log1p(value)/math.log1p(maximum))
+        x=29+i*87
+        height=round(140*math.log1p(value or 0)/math.log1p(maximum))
         if value: height=max(20,height)
         rows=height//10
-        c+=txt(x+38,86,f'{value:,}',23,weight=700,anchor='middle')
+        c+=txt(x+34,86,f'{value:,}' if value is not None else '—',21,weight=700,anchor='middle')
         for row in range(14):
-            for col in range(7):
+            for col in range(6):
                 y=240-row*10; color=P['shades'][min(4,row//3)] if row<rows else P['empty']
                 c+=rect(x+col*11,y,9.5,8.5,color,1,delay=0.06+row*.055+col*.015 if row<rows else None)
-        c+=txt(x+38,269,label,12,P['muted'],anchor='middle')
+        c+=txt(x+32,269,label,11,P['muted'],anchor='middle')
     c+=line(557,60,557,276)+txt(582,76,'primary languages',14,weight=700)
     total=sum(LANGUAGES.values()); tiles=[]
     previous=0; cumulative=0
@@ -212,7 +301,9 @@ def stats():
         c+=rect(736,93+i*27,9,9,color)+txt(753,101+i*27,name,12)+txt(870,101+i*27,f'{count}',12,P['muted'],anchor='end')
     for i,color in enumerate(tiles):
         c+=rect(582+(i%4)*33,92+(i//4)*33,30,30,color,2,delay=0.15+i*0.06)
-    c+=txt(582,252,f'{total} language-tagged public repos',11,P['muted'])+txt(30,295,'Activity counts use a logarithmic bar scale.',11,P['muted'])
+    c+=txt(582,252,f'{total} language-tagged public repos',11,P['muted'])
+    note='Commit count appears after the first refresh.' if COMMITS is None else 'Commits & contributions: past year · Logarithmic bars'
+    c+=txt(30,295,note,11,P['muted'])
     save('stats',311,c)
 
 

@@ -31,7 +31,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg">
-  <img src="./assets/stats-dark.svg" alt="GitHub statistics and primary repository languages." width="100%">
+  <img src="./assets/stats-dark.svg" alt="GitHub contribution and commit statistics, profile metrics, and primary repository languages." width="100%">
 </picture>
 </p>
 
@@ -124,4 +124,4 @@
 </p>
 
 
-<!-- Graphics are local SVG files. The optional GitHub Actions workflow refreshes the public activity and statistics every Monday. -->
+<!-- Graphics are local SVG files. The optional GitHub Actions workflow refreshes the public activity and statistics every 30 minutes and on demand. It commits updated graphics only when data changes. -->
