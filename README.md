@@ -1,94 +1,127 @@
-<div align="right">
-  <img src="https://komarev.com/ghpvc/?username=pasindu-fdo&label=Profile%20views&color=0969da&style=flat-square" alt="pasindu-fdo" />
-</div>
-
----
-
-<h1 align="center">Pasindu Deshan</h1>
-<h3 align="center">Full Stack Developer  |  Laravel Specialist  |  Open Source Enthusiast</h3>
-
-<p align="center" style="font-style: italic; color: #666;">
-  Every feature starts with a question: "How can we make this reliable, fast, and future-proof?" That's the mindset I bring to every project. I design APIs, build databases, and manage servers with one goal in mind—performance that lasts.
-</p>
-
-## About
-
-I turn complexity into clean, maintainable architecture. From authentication flows to cloud deployments, I enjoy solving the logic behind the interface—because great UX starts with a solid backend. When I'm not coding, I'm optimizing or learning new backend patterns.
-
-**Core Expertise:**
-- **Backend:** Laravel, Node.js/Express, PHP
-- **Frontend:** React, Vue.js, Next.js
-- **Architecture:** RESTful APIs, microservices, real-time systems
-- **DevOps:** Docker, deployment pipelines
-- **Tools:** CLI scaffolding, automation frameworks
-
-## Tech Stack
-
-<div align="center">
-
-### Backend
-<img src="https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
-<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-<img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
-<img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
-<img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=.net&logoColor=white" alt=".NET" />
-
-### Frontend
-<img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-<img src="https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white" alt="Vue.js" />
-<img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
-<img src="https://img.shields.io/badge/Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind" />
-<img src="https://img.shields.io/badge/HTML5-E34C26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-<img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-
-### Tools & Infrastructure
-<img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
-<img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
-<img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-<img src="https://img.shields.io/badge/VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="VS Code" />
-
-</div>
-
-## GitHub Analytics
-
-<div align="center">
-  <img height="180em" src="https://github-readme-stats.vercel.app/api?username=pasindu-fdo&theme=github_dark&hide_border=true&show_icons=true&count_private=true" />
-  <img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=pasindu-fdo&theme=github_dark&hide_border=true&langs_count=8&layout=compact" />
-</div>
-
-<div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=pasindu-fdo&theme=github-dark&hide_border=true" />
-</div>
-
-## What I Build
-
-Production-grade applications and tools that solve real problems:
-
-- **Full-Stack Web Applications** – Architecting scalable systems with Laravel backends and modern frontends
-- **CLI Scaffolding Tools** – Building developer productivity tools for rapid project setup
-- **MERN Stack Applications** – End-to-end JavaScript solutions with React frontends and Node.js backends
-- **Real-time Systems** – Implementing WebSocket integrations and event-driven architectures
-
-## Focus Areas
-
-→ **Clean Architecture** – Writing maintainable, testable code  
-→ **Performance** – Optimizing databases, APIs, and frontend rendering  
-→ **Developer Experience** – Building tools that make developers' lives easier  
-→ **Best Practices** – Following SOLID principles and design patterns  
-
-## Portfolio
-
-**[pasindufdo.dev](https://pasindufdo.dev)** – Latest projects, case studies, and work. See how I bring ideas to life with modern technologies and thoughtful design.
-
-## Get in Touch
+<!-- Animated SVG profile for Pasindu Deshan. Keep the assets directory beside this README. -->
 
 <p align="center">
-  <a href="https://pasindufdo.dev" target="_blank" style="margin: 0 15px;">Portfolio</a> •
-  <a href="mailto:deshanfdo27@gmail.com" style="margin: 0 15px;">Email</a> •
-  <a href="https://www.linkedin.com/in/pasindu-fdo" target="_blank" style="margin: 0 15px;">LinkedIn</a> •
-  <a href="https://github.com/Pasindu-Fdo" target="_blank" style="margin: 0 15px;">GitHub</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
+  <img src="./assets/hero-dark.svg" alt="Pasindu Deshan — Full-stack developer, Laravel specialist and open-source contributor based in Negombo, Sri Lanka." width="100%">
+</picture>
 </p>
 
-<div align="center">
-  <sub>Building the future, one line of code at a time...</sub>
-</div>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/about-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/about-light.svg">
+  <img src="./assets/about-dark.svg" alt="About: scalable applications, clean architecture, modern frontends, Docker and AWS, performance, automation and open source." width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stack-light.svg">
+  <img src="./assets/stack-dark.svg" alt="Tech stack: Laravel, PHP, Node.js, React, Vue.js, Next.js, Docker, AWS, Git and MySQL." width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg">
+  <img src="./assets/stats-dark.svg" alt="GitHub statistics and primary repository languages." width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg">
+  <img src="./assets/activity-dark.svg" alt="GitHub contribution activity during the past year." width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/projects-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/projects-light.svg">
+  <img src="./assets/projects-dark.svg" alt="Featured projects" width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<a href="https://github.com/Pasindu-Fdo/Express-Init-Package"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-express-init-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/project-express-init-light.svg">
+  <img src="./assets/project-express-init-dark.svg" alt="Express-Init-Package — Express authentication scaffolding CLI." width="49%">
+</picture></a>
+<a href="https://github.com/Pasindu-Fdo/MERN-Auth"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-mern-auth-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/project-mern-auth-light.svg">
+  <img src="./assets/project-mern-auth-dark.svg" alt="MERN-Auth — OTP verification, JWT authentication and password reset." width="49%">
+</picture></a>
+</p>
+
+
+<p align="center">
+<a href="https://github.com/Pasindu-Fdo/Quiet-Hours-Scheduler"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-quiet-hours-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/project-quiet-hours-light.svg">
+  <img src="./assets/project-quiet-hours-dark.svg" alt="Quiet-Hours-Scheduler — automated Next.js quiet-study scheduler." width="49%">
+</picture></a>
+<a href="https://github.com/Pasindu-Fdo/Hostpital-Management-System"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-medflow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/project-medflow-light.svg">
+  <img src="./assets/project-medflow-dark.svg" alt="MedFlow — JavaFX-based hospital management system." width="49%">
+</picture></a>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/contact-light.svg">
+  <img src="./assets/contact-dark.svg" alt="Connect with Pasindu" width="100%">
+</picture>
+</p>
+
+
+<p align="center">
+<a href="https://pasindufdo.dev/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-portfolio-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/contact-portfolio-light.svg">
+  <img src="./assets/contact-portfolio-dark.svg" alt="Visit Pasindu’s portfolio" width="24%">
+</picture></a>
+<a href="https://github.com/Pasindu-Fdo"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-github-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/contact-github-light.svg">
+  <img src="./assets/contact-github-dark.svg" alt="Pasindu on GitHub" width="24%">
+</picture></a>
+<a href="https://www.linkedin.com/in/pasindu-fdo/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-linkedin-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/contact-linkedin-light.svg">
+  <img src="./assets/contact-linkedin-dark.svg" alt="Pasindu on LinkedIn" width="24%">
+</picture></a>
+<a href="mailto:deshanfdo27@gmail.com"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-email-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/contact-email-light.svg">
+  <img src="./assets/contact-email-dark.svg" alt="Email Pasindu" width="24%">
+</picture></a>
+</p>
+
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg">
+  <img src="./assets/footer-dark.svg" alt="Building the future, one line of code at a time." width="100%">
+</picture>
+</p>
+
+
+<!-- Graphics are local SVG files. The optional GitHub Actions workflow refreshes the public activity and statistics every Monday. -->
